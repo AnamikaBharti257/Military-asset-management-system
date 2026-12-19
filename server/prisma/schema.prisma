@@ -1,0 +1,206 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  BASE_COMMANDER
+  LOGISTICS_OFFICER
+}
+
+enum Category {
+  VEHICLE
+  WEAPON
+  AMMUNITION
+}
+
+enum TxType {
+  PURCHASE
+  TRANSFER_IN
+  TRANSFER_OUT
+  EXPENDITURE
+}
+
+enum TransferStatus {
+  IN_TRANSIT
+  RECEIVED
+}
+
+enum AssignmentStatus {
+  ASSIGNED
+  RETURNED
+}
+
+enum ExpenditureReason {
+  TRAINING
+  OPERATION
+  DAMAGED
+  WRITTEN_OFF
+}
+
+model Base {
+  id        Int      @id @default(autoincrement())
+  name      String   @unique
+  location  String
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  users            User[]
+  purchases        Purchase[]
+  transfersOut     Transfer[]  @relation("TransferFrom")
+  transfersIn      Transfer[]  @relation("TransferTo")
+  assignments      Assignment[]
+  expenditures     Expenditure[]
+  assetTransactions AssetTransaction[]
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         Role
+  baseId       Int?
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+
+  base Base? @relation(fields: [baseId], references: [id])
+
+  purchases          Purchase[]
+  transfersInitiated Transfer[]    @relation("TransferInitiator")
+  transfersReceived  Transfer[]    @relation("TransferReceiver")
+  assignments        Assignment[]
+  expenditures       Expenditure[]
+  auditLogs          AuditLog[]
+}
+
+model EquipmentType {
+  id       Int      @id @default(autoincrement())
+  name     String   @unique
+  category Category
+  unit     String
+  isActive Boolean  @default(true)
+
+  purchases         Purchase[]
+  transfers         Transfer[]
+  assignments       Assignment[]
+  expenditures      Expenditure[]
+  assetTransactions AssetTransaction[]
+}
+
+model Purchase {
+  id              Int      @id @default(autoincrement())
+  baseId          Int
+  equipmentTypeId Int
+  quantity        Int
+  unitCost        Decimal? @db.Decimal(12, 2)
+  purchaseDate    DateTime
+  notes           String?
+  createdById     Int
+  createdAt       DateTime @default(now())
+
+  base          Base          @relation(fields: [baseId], references: [id])
+  equipmentType EquipmentType @relation(fields: [equipmentTypeId], references: [id])
+  createdBy     User          @relation(fields: [createdById], references: [id])
+
+  @@index([baseId, equipmentTypeId, purchaseDate])
+}
+
+model Transfer {
+  id              Int            @id @default(autoincrement())
+  fromBaseId      Int
+  toBaseId        Int
+  equipmentTypeId Int
+  quantity        Int
+  status          TransferStatus @default(IN_TRANSIT)
+  initiatedById   Int
+  receivedById    Int?
+  transferDate    DateTime
+  receivedAt      DateTime?
+  notes           String?
+  createdAt       DateTime       @default(now())
+
+  fromBase      Base          @relation("TransferFrom", fields: [fromBaseId], references: [id])
+  toBase        Base          @relation("TransferTo", fields: [toBaseId], references: [id])
+  equipmentType EquipmentType @relation(fields: [equipmentTypeId], references: [id])
+  initiatedBy   User          @relation("TransferInitiator", fields: [initiatedById], references: [id])
+  receivedBy    User?         @relation("TransferReceiver", fields: [receivedById], references: [id])
+
+  @@index([fromBaseId])
+  @@index([toBaseId])
+}
+
+model Assignment {
+  id              Int              @id @default(autoincrement())
+  baseId          Int
+  equipmentTypeId Int
+  quantity        Int
+  personnelName   String
+  serviceId       String
+  status          AssignmentStatus @default(ASSIGNED)
+  assignedDate    DateTime
+  returnedAt      DateTime?
+  notes           String?
+  createdById     Int
+  createdAt       DateTime         @default(now())
+
+  base          Base          @relation(fields: [baseId], references: [id])
+  equipmentType EquipmentType @relation(fields: [equipmentTypeId], references: [id])
+  createdBy     User          @relation(fields: [createdById], references: [id])
+
+  @@index([baseId, equipmentTypeId, status])
+}
+
+model Expenditure {
+  id              Int               @id @default(autoincrement())
+  baseId          Int
+  equipmentTypeId Int
+  quantity        Int
+  reason          ExpenditureReason
+  expenditureDate DateTime
+  notes           String?
+  createdById     Int
+  createdAt       DateTime          @default(now())
+
+  base          Base          @relation(fields: [baseId], references: [id])
+  equipmentType EquipmentType @relation(fields: [equipmentTypeId], references: [id])
+  createdBy     User          @relation(fields: [createdById], references: [id])
+}
+
+model AssetTransaction {
+  id              Int      @id @default(autoincrement())
+  baseId          Int
+  equipmentTypeId Int
+  type            TxType
+  quantity        Int      // signed: + adds stock, - removes stock
+  transactionDate DateTime
+  referenceType   String
+  referenceId     Int
+  createdAt       DateTime @default(now())
+
+  base          Base          @relation(fields: [baseId], references: [id])
+  equipmentType EquipmentType @relation(fields: [equipmentTypeId], references: [id])
+
+  @@index([baseId, equipmentTypeId, transactionDate])
+}
+
+model AuditLog {
+  id        Int      @id @default(autoincrement())
+  userId    Int?
+  action    String
+  entity    String?
+  entityId  Int?
+  details   Json?
+  ipAddress String?
+  createdAt DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id])
+
+  @@index([createdAt])
+  @@index([userId])
+}
