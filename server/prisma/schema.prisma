@@ -73,7 +73,7 @@ model User {
 
   purchases          Purchase[]
   transfersInitiated Transfer[]    @relation("TransferInitiator")
-  transfersReceived  Transfer[]    @relation("TransferReceiver")
+ 
   assignments        Assignment[]
   expenditures       Expenditure[]
   auditLogs          AuditLog[]
@@ -112,24 +112,20 @@ model Purchase {
 }
 
 model Transfer {
-  id              Int            @id @default(autoincrement())
+  id              Int      @id @default(autoincrement())
   fromBaseId      Int
   toBaseId        Int
   equipmentTypeId Int
   quantity        Int
-  status          TransferStatus @default(IN_TRANSIT)
   initiatedById   Int
-  receivedById    Int?
   transferDate    DateTime
-  receivedAt      DateTime?
   notes           String?
-  createdAt       DateTime       @default(now())
+  createdAt       DateTime @default(now())
 
   fromBase      Base          @relation("TransferFrom", fields: [fromBaseId], references: [id])
   toBase        Base          @relation("TransferTo", fields: [toBaseId], references: [id])
   equipmentType EquipmentType @relation(fields: [equipmentTypeId], references: [id])
   initiatedBy   User          @relation("TransferInitiator", fields: [initiatedById], references: [id])
-  receivedBy    User?         @relation("TransferReceiver", fields: [receivedById], references: [id])
 
   @@index([fromBaseId])
   @@index([toBaseId])
