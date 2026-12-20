@@ -4,7 +4,7 @@ export const buildDateFilter = (from, to) => {
   if (from) filter.gte = new Date(from);
   if (to) {
     const end = new Date(to);
-    end.setHours(23, 59, 59, 999); // include the whole "to" day
+    end.setUTCHours(23, 59, 59, 999); // include the whole "to" day
     filter.lte = end;
   }
   return Object.keys(filter).length ? filter : undefined;
