@@ -3,17 +3,13 @@ import ProtectedRoute from "./routes/ProtectedRoute";
 import RoleRoute from "./routes/RoleRoute";
 import AppLayout from "./layouts/AppLayout";
 import LoginPage from "./pages/LoginPage";
+import DashboardPage from "./pages/DashboardPage";
+import PurchasesPage from "./pages/PurchasesPage";
+import TransfersPage from "./pages/TransfersPage";
+import AssignmentsPage from "./pages/AssignmentsPage";
 import { ROLES } from "./constants/roles";
 
 const { ADMIN, COMMANDER, OFFICER } = ROLES;
-
-// TEMPORARY placeholder, replaced by real pages in the next phases
-const Placeholder = ({ title }) => (
-  <div className="rounded bg-white p-6 shadow">
-    <h1 className="text-xl font-bold">{title}</h1>
-    <p className="text-gray-500">Coming in the next phase.</p>
-  </div>
-);
 
 const Unauthorized = () => (
   <div className="flex h-screen flex-col items-center justify-center gap-3">
@@ -39,15 +35,15 @@ export default function App() {
       {/* Must be logged in */}
       <Route element={<ProtectedRoute />}>
         <Route element={<AppLayout />}>
-          <Route path="/dashboard" element={<Placeholder title="Dashboard" />} />
+          <Route path="/dashboard" element={<DashboardPage />} />
 
           <Route element={<RoleRoute allowedRoles={[ADMIN, COMMANDER, OFFICER]} />}>
-            <Route path="/purchases" element={<Placeholder title="Purchases" />} />
-            <Route path="/transfers" element={<Placeholder title="Transfers" />} />
+            <Route path="/purchases" element={<PurchasesPage />} />
+            <Route path="/transfers" element={<TransfersPage />} />
           </Route>
 
           <Route element={<RoleRoute allowedRoles={[ADMIN, COMMANDER]} />}>
-            <Route path="/assignments" element={<Placeholder title="Assignments & Expenditures" />} />
+            <Route path="/assignments" element={<AssignmentsPage />} />
           </Route>
         </Route>
       </Route>
