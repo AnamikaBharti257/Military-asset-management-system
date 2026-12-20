@@ -1,0 +1,5 @@
+export const ROLES = {
+  ADMIN: "ADMIN",
+  COMMANDER: "BASE_COMMANDER",
+  OFFICER: "LOGISTICS_OFFICER",
+};
