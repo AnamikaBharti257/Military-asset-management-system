@@ -10,7 +10,7 @@ export default function LoginPage() {
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
-  // Already logged in? Skip the login page
+  
   if (user) return <Navigate to="/dashboard" replace />;
 
   const handleSubmit = async (e) => {

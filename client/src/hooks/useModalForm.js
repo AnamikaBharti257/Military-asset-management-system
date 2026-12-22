@@ -1,8 +1,6 @@
 import { useState } from "react";
 
-// getInitial: returns the empty form values
-// save:       async (form) => API call
-// onSaved:    called after success (we use it to reload the table)
+
 export default function useModalForm(getInitial, save, onSaved) {
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState(getInitial());

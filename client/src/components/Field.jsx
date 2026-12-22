@@ -11,7 +11,6 @@ export default function Field({ label, children }) {
   );
 }
 
-// items: [{ id, name }]
 export function Select({ items, placeholder, ...props }) {
   return (
     <select className={inputClass} {...props}>

@@ -45,7 +45,7 @@ export const createAssignment = async (data, user, ip) => {
       );
     }
 
-    // 1. The assignment record (no ledger row: the base still owns the items)
+    
     const assignment = await tx.assignment.create({
       data: {
         baseId,
@@ -59,7 +59,7 @@ export const createAssignment = async (data, user, ip) => {
       },
     });
 
-    // 2. The audit log
+   
     await logAction(tx, {
       userId: user.id,
       action: "CREATE_ASSIGNMENT",

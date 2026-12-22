@@ -44,7 +44,7 @@ export default function TransfersPage() {
     load
   );
 
-  // The destination list excludes the sending base
+
   const senderId = isAdmin ? Number(modal.form.fromBaseId) : user.baseId;
   const destinationBases = bases.filter((b) => b.id !== senderId);
 

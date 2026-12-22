@@ -12,7 +12,6 @@ export default function FilterBar({ bases, equipmentTypes, onApply }) {
 
   const apply = (e) => {
     e.preventDefault();
-    // Send only the filters that have a value
     const clean = Object.fromEntries(Object.entries(draft).filter(([, v]) => v !== ""));
     onApply(clean);
   };
@@ -31,7 +30,8 @@ export default function FilterBar({ bases, equipmentTypes, onApply }) {
         <input type="date" name="to" value={draft.to} onChange={set} className={inputClass} />
       </Field>
 
-      {/* Only Admin can pick a base; others are locked to their own */}
+      
+
       {user.role === ROLES.ADMIN && (
         <Field label="Base">
           <Select name="baseId" value={draft.baseId} onChange={set} items={bases} placeholder="All bases" />

@@ -11,7 +11,7 @@ const router = Router();
 
 router.get("/health", (req, res) => res.json({ status: "ok" }));
 router.use("/auth", authRoutes);
-router.use("/", masterDataRoutes); // /api/bases and /api/equipment-types
+router.use("/", masterDataRoutes); 
 router.use("/purchases", purchaseRoutes);
 router.use("/transfers", transferRoutes);
 router.use("/assignments", assignmentRoutes);

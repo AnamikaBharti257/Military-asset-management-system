@@ -9,6 +9,7 @@ import TransfersPage from "./pages/TransfersPage";
 import AssignmentsPage from "./pages/AssignmentsPage";
 import { ROLES } from "./constants/roles";
 
+//Destructuring from roles object ---> in constants
 const { ADMIN, COMMANDER, OFFICER } = ROLES;
 
 const Unauthorized = () => (
@@ -32,7 +33,7 @@ export default function App() {
       <Route path="/login" element={<LoginPage />} />
       <Route path="/unauthorized" element={<Unauthorized />} />
 
-      {/* Must be logged in */}
+     
       <Route element={<ProtectedRoute />}>
         <Route element={<AppLayout />}>
           <Route path="/dashboard" element={<DashboardPage />} />

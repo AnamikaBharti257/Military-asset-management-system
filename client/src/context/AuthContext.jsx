@@ -5,9 +5,9 @@ const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true); // true until we know if a session exists
+  const [loading, setLoading] = useState(true); 
 
-  // On first load (or page refresh): restore the session from the saved token
+  
   useEffect(() => {
     const token = localStorage.getItem("token");
     if (!token) {

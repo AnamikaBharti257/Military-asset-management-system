@@ -1,4 +1,3 @@
-// columns: [{ header: "Date", render: (row) => ... }]
 export default function DataTable({ columns, rows, loading }) {
   return (
     <div className="overflow-x-auto rounded bg-white shadow">

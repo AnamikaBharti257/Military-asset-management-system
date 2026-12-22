@@ -8,7 +8,7 @@ export default function Sidebar({ open, onClose }) {
 
   return (
     <>
-      {/* Dark overlay on mobile when the menu is open */}
+      
       {open && <div className="fixed inset-0 z-20 bg-black/40 md:hidden" onClick={onClose} />}
 
       <aside
