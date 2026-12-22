@@ -2,9 +2,9 @@ import prisma from "../config/prisma.js";
 import { resolveBaseId } from "../utils/baseScope.js";
 import { buildDateFilter } from "../utils/dateRange.js";
 
-// Filter for the ledger and assignments (both have baseId + equipmentTypeId)
+
 const buildScope = (user, { baseId, equipmentTypeId }) => {
-  const scopedBaseId = resolveBaseId(user, baseId); // non-admins: forced to own base
+  const scopedBaseId = resolveBaseId(user, baseId); 
   return {
     ...(scopedBaseId && { baseId: scopedBaseId }),
     ...(equipmentTypeId && { equipmentTypeId: Number(equipmentTypeId) }),
@@ -16,7 +16,7 @@ export const getDashboard = async (user, query) => {
   const scope = buildScope(user, query);
   const dateFilter = buildDateFilter(from, to);
 
-  // Opening balance: everything before "from"
+
   let opening = 0;
   if (from) {
     const result = await prisma.assetTransaction.aggregate({
@@ -26,7 +26,7 @@ export const getDashboard = async (user, query) => {
     opening = result._sum.quantity ?? 0;
   }
 
-  // Movements inside the range, grouped by type
+
   const grouped = await prisma.assetTransaction.groupBy({
     by: ["type"],
     _sum: { quantity: true },
@@ -42,7 +42,7 @@ export const getDashboard = async (user, query) => {
   const netMovement = purchases + transfersIn - transfersOut;
   const closing = opening + netMovement - expended;
 
-  // Assigned in the range
+
   const assignedResult = await prisma.assignment.aggregate({
     _sum: { quantity: true },
     where: { ...scope, ...(dateFilter && { assignedDate: dateFilter }) },
@@ -61,7 +61,7 @@ export const getDashboard = async (user, query) => {
   };
 };
 
-// Rows behind the Net Movement pop-up
+
 export const getNetMovementDetails = async (user, query) => {
   const { from, to, equipmentTypeId } = query;
   const scopedBaseId = resolveBaseId(user, query.baseId);
@@ -89,7 +89,7 @@ export const getNetMovementDetails = async (user, query) => {
     }),
     prisma.transfer.findMany({
       where: {
-        ...(scopedBaseId && { toBaseId: scopedBaseId }), // received by this base
+        ...(scopedBaseId && { toBaseId: scopedBaseId }), 
         ...equipmentFilter,
         ...(dateFilter && { transferDate: dateFilter }),
       },
@@ -98,7 +98,7 @@ export const getNetMovementDetails = async (user, query) => {
     }),
     prisma.transfer.findMany({
       where: {
-        ...(scopedBaseId && { fromBaseId: scopedBaseId }), // sent by this base
+        ...(scopedBaseId && { fromBaseId: scopedBaseId }), 
         ...equipmentFilter,
         ...(dateFilter && { transferDate: dateFilter }),
       },

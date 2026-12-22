@@ -17,8 +17,7 @@ export const authenticate = asyncHandler(async (req, res, next) => {
     throw new AppError("Invalid or expired token", 401);
   }
 
-  // Re-check the user in the database so deactivated users
-  // or changed roles take effect immediately.
+  
   const user = await prisma.user.findUnique({
     where: { id: payload.userId },
     select: { id: true, name: true, email: true, role: true, baseId: true, isActive: true },
@@ -28,6 +27,6 @@ export const authenticate = asyncHandler(async (req, res, next) => {
     throw new AppError("Account not found or deactivated", 401);
   }
 
-  req.user = user; // { id, name, email, role, baseId }
+  req.user = user; 
   next();
 });

@@ -1,6 +1,6 @@
 import { AppError } from "../utils/AppError.js";
 
-// source: "body" or "query"
+
 export const validate = (schema, source = "body") => (req, res, next) => {
   const result = schema.safeParse(req[source]);
   if (!result.success) {

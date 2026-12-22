@@ -45,7 +45,6 @@ export const createExpenditure = async (data, user, ip) => {
       );
     }
 
-    // 1. The expenditure record
     const expenditure = await tx.expenditure.create({
       data: {
         baseId,
@@ -58,7 +57,7 @@ export const createExpenditure = async (data, user, ip) => {
       },
     });
 
-    // 2. The ledger entry (negative quantity removes stock)
+   
     await tx.assetTransaction.create({
       data: {
         baseId,
@@ -71,7 +70,7 @@ export const createExpenditure = async (data, user, ip) => {
       },
     });
 
-    // 3. The audit log
+   
     await logAction(tx, {
       userId: user.id,
       action: "CREATE_EXPENDITURE",
